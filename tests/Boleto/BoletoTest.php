@@ -803,6 +803,62 @@ class BoletoTest extends TestCase
     }
 
 
+    public function testBoletoPagbank()
+    {
+        $boleto = new Boleto\Pagbank([
+            'logo' => realpath(__DIR__ . '/../../logos/') . DIRECTORY_SEPARATOR . '081.png',
+            'dataVencimento' => \Carbon\Carbon::create(2027, 1, 31),
+            'valor' => 100,
+            'numero' => 18504448,
+            'numeroDocumento' => 182858074,
+            'pagador' => self::$pagador,
+            'beneficiario' => self::$beneficiario,
+            'descricaoDemonstrativo' => ['demonstrativo 1', 'demonstrativo 2', 'demonstrativo 3'],
+            'instrucoes' => ['instrucao 1', 'instrucao 2', 'instrucao 3'],
+            'aceite' => 'N',
+            'especieDoc' => 'DS',
+        ]);
+
+        // Boleto real emitido pelo PagBank (via Safe2Pay)
+        $this->assertEquals('081-7', $boleto->getCodigoBancoComDv());
+        $this->assertEquals('018504448', $boleto->getNossoNumero());
+        $this->assertEquals('08194170800000100007081000100000010185044486', $boleto->getCodigoBarras());
+        $this->assertEquals('08197.08108 00100.000017 01850.444868 4 17080000010000', $boleto->getLinhaDigitavel());
+        $this->assertIsArray($boleto->toArray());
+        $this->assertNotNull($boleto->renderHTML());
+        $this->assertNotNull($boleto->renderPDF());
+    }
+
+    public function testBoletoPagbankCampoLivre()
+    {
+        // Nosso número => campo livre (posições 20 a 44) de boletos reais emitidos pelo PagBank
+        $boletosReais = [
+            '018502604' => '7081000100000010185026046',
+            '018503323' => '7081000100000010185033239',
+            '018503331' => '7081000100000010185033311',
+            '018503341' => '7081000100000010185033417',
+            '018503458' => '7081000100000010185034588',
+            '018504426' => '7081000100000010185044265',
+            '012435593' => '7081000100000010124355937',
+        ];
+
+        foreach ($boletosReais as $nossoNumero => $campoLivre) {
+            $boleto = new Boleto\Pagbank([
+                'dataVencimento' => $this->vencimento(),
+                'valor' => $this->valor(),
+                'numero' => $nossoNumero,
+                'pagador' => self::$pagador,
+                'beneficiario' => self::$beneficiario,
+            ]);
+
+            $this->assertEquals($campoLivre, substr($boleto->getCodigoBarras(), 19), "Nosso número $nossoNumero");
+            $this->assertEquals(
+                ['nossoNumero' => substr($nossoNumero, 0, 9), 'nossoNumeroDv' => substr($campoLivre, -1)],
+                array_intersect_key(Boleto\Pagbank::parseCampoLivre($campoLivre), ['nossoNumero' => 1, 'nossoNumeroDv' => 1])
+            );
+        }
+    }
+
     public function testBoletoAilos()
     {
         $boleto = new Boleto\Ailos([

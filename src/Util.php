@@ -136,7 +136,7 @@ final class Util
         '104' => 'Caixa Econômica Federal',
         '477' => 'Citibank S.A.',
         '133' => 'Cresol',
-        '081' => 'Concórdia Banco S.A.',
+        '081' => 'BancoSeguro S.A.',
         '487' => 'Deutsche Bank S.A. - Banco Alemão',
         '064' => 'Goldman Sachs do Brasil Banco Múltiplo S.A.',
         '062' => 'Hipercard Banco Múltiplo S.A.',
@@ -1130,6 +1130,7 @@ final class Util
             BoletoContract::COD_BANCO_BANCOOB   => 'Banco\\Bancoob',
             BoletoContract::COD_BANCO_CRESOL    => 'Banco\\Cresol',
             BoletoContract::COD_BANCO_AILOS     => 'Banco\\Ailos',
+            BoletoContract::COD_BANCO_BANCOSEGURO => 'Banco\\Pagbank',
         ];
 
         if (array_key_exists($banco, $aBancos)) {
